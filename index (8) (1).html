@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANTUM PRO // Terminal Multi-Chain BTC & MetaMask + Backend Sécurisé</title>
+  <style>
+    :root {
+      --bg-void: #04070d;
+      --bg-base: #080d17;
+      --bg-panel: #0d1424;
+      --bg-card: #121c30;
+      --bg-elevated: #17233b;
+      --border: #1e2d4a;
+      --border-bright: #2e446e;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --btc: #f7931a;
+      --eth: #627eea;
+      --cyan: #06b6d4;
+      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      line-height: 1.45;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP INSTITUTIONAL HEADER */
+    header {
+      background: linear-gradient(180deg, #0d1526 0%, #090f1c 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      transition: all 0.2s ease;
+    }
+    .status-orb.running { background: var(--green); box-shadow: 0 0 14px var(--green); }
+    .status-orb.boost {
+      background: var(--amber);
+      box-shadow: 0 0 18px var(--amber);
+      animation: orbPulse 0.35s infinite alternate;
+    }
+
+    @keyframes orbPulse {
+      from { transform: scale(1); opacity: 0.9; }
+      to { transform: scale(1.4); opacity: 1; }
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pro-tag {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #030712;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.8px;
+    }
+
+    .sub-telemetry {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 8px;
+      height: 33px;
+    }
+    .field-group:focus-within { border-color: var(--blue); }
+
+    .field-prefix {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-right: 6px;
+      user-select: none;
+    }
+
+    .field-input {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      outline: none;
+      width: 120px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      height: 33px;
+      padding: 0 13px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-mm { background: linear-gradient(135deg, #f6851b, #d96b11); }
+    .btn-start { background: var(--green); color: #022c22; }
+    .btn-stop { background: var(--red); }
+    .btn-boost {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+    }
+    .btn-boost.active {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.65);
+    }
+    .btn-report { background: var(--blue); }
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover { border-color: var(--border-bright); color: #fff; }
+
+    /* MAIN GRID */
+    .shell {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* DUAL-CHAIN & BACKEND SECURITY RIBBON */
+    .vault-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .vault-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vault-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 3px;
+    }
+    .vault-btc::before { background: var(--btc); }
+    .vault-eth::before { background: var(--eth); }
+    .vault-sec::before { background: var(--cyan); }
+
+    .vault-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .addr-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .addr-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vault-balance-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 2px;
+    }
+
+    .vault-amount {
+      font-family: var(--mono);
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    /* KPI METRICS BAR */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 15px;
+    }
+
+    .kpi-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.65px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .kpi-num {
+      font-family: var(--mono);
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-amber { color: var(--amber); }
+    .c-cyan { color: var(--cyan); }
+    .c-btc { color: var(--btc); }
+
+    /* WORKSPACE */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1120px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .chip-green { background: var(--green-soft); border-color: rgba(16,185,129,0.35); color: var(--green); }
+    .chip-cyan { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.35); color: var(--cyan); }
+
+    select {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 325px;
+      background: radial-gradient(circle at top right, #0b1324 0%, #050811 100%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* INDICATORS LIBRARY */
+    .ind-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .ind-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+    }
+
+    .ind-lbl { font-size: 0.71rem; color: var(--text-muted); font-weight: 600; }
+    .ind-num { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; margin: 3px 0; }
+    .ind-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
+    .t-buy { background: var(--green-soft); color: var(--green); }
+    .t-sell { background: var(--red-soft); color: var(--red); }
+    .t-hold { background: rgba(100,116,139,0.18); color: var(--text-secondary); }
+
+    /* EXECUTABLE FUNDING LIBRARY */
+    .lib-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 455px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .lib-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+    .lib-card:hover { border-color: var(--border-bright); }
+
+    .lib-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lib-name { font-weight: 700; font-size: 0.82rem; color: var(--text-main); }
+    .lib-desc { font-size: 0.74rem; color: var(--text-muted); }
+    .lib-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+    /* AUDIT TABLE */
+    .table-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.78rem;
+    }
+
+    th {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 9px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: rgba(255,255,255,0.015); }
+
+    /* MODAL FOR NODE.JS BACKEND CODE */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.82);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      max-width: 760px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    pre {
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 340px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-cluster">
+    <div id="statusOrb" class="status-orb"></div>
+    <div>
+      <div class="brand-title">
+        QUANTUM PRO TERMINAL <span class="pro-tag">DUAL-CHAIN + BACKEND SEC</span>
+      </div>
+      <div class="sub-telemetry" id="telemetryLine">FLUX : Connexion WebSocket marché en cours...</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field-group" title="Votre identifiant opérateur">
+      <span class="field-prefix">ID</span>
+      <input type="text" id="operatorHandle" class="field-input" value="@Karim_Pro" style="width:105px;" />
+    </div>
+
+    <button class="btn btn-mm" id="btnMetamask" onclick="connectMetaMask()">🦊 MetaMask</button>
+    <button class="btn btn-start" id="btnRun" onclick="toggleEngine()">▶ Démarrer</button>
+    <button class="btn btn-boost" id="btnBoost" onclick="toggleBoost()">⚡ BOOST ULTRA-RAPIDE</button>
+    <button class="btn btn-report" onclick="downloadProReports()">📥 Rapport Live (CSV + HTML)</button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- DUAL-CHAIN WALLETS & INTEGRATED BACKEND SECURITY MONITOR -->
+  <div class="vault-ribbon">
+
+    <!-- BITCOIN NATIVE SEGWIT VAULT -->
+    <div class="vault-card vault-btc">
+      <div class="vault-head">
+        <span>₿ Coffre Bitcoin Réel (Native SegWit Bech32)</span>
+        <span class="chip" id="btcNetworkBadge">Mainnet Live</span>
+      </div>
+      <div class="addr-pill">
+        <span class="addr-text" id="btcAddressDisplay">bc1qlrpdh5j94865zmv3tcldzqpzycle4z7m7kc0wk</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-ghost" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="copyText('bc1qlrpdh5j94865zmv3tcldzqpzycle4z7m7kc0wk')">Copier</button>
+          <button class="btn btn-ghost" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="refreshBitcoinBalance()">↻ Sync</button>
+        </div>
+      </div>
+      <div class="vault-balance-row">
+        <div>
+          <span class="vault-amount c-btc" id="btcBalanceVal">0.00000000 BTC</span>
+          <span style="font-size:0.74rem;color:var(--text-muted);margin-left:6px;" id="btcUsdVal">($0.00)</span>
+        </div>
+        <a href="https://mempool.space/address/bc1qlrpdh5j94865zmv3tcldzqpzycle4z7m7kc0wk" target="_blank" rel="noopener noreferrer" style="color:var(--btc);font-size:0.72rem;text-decoration:none;font-weight:700;">Explorer ↗</a>
+      </div>
+    </div>
+
+    <!-- METAMASK EVM VAULT -->
+    <div class="vault-card vault-eth">
+      <div class="vault-head">
+        <span>🦊 Wallet MetaMask Web3 (ERC-20 / EVM)</span>
+        <span class="chip" id="ethStatusChip">Prêt</span>
+      </div>
+      <div class="addr-pill">
+        <input type="text" id="ethAddressInput" placeholder="Cliquez sur MetaMask ou collez 0x..." style="background:transparent;border:none;color:var(--text-secondary);font-family:var(--mono);font-size:0.74rem;width:100%;outline:none;" />
+        <button class="btn btn-ghost" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="connectMetaMask()">Lier</button>
+      </div>
+      <div class="vault-balance-row">
+        <div>
+          <span class="vault-amount" style="color:#818cf8;" id="ethBalanceVal">0.0000 ETH</span>
+          <span style="font-size:0.74rem;color:var(--text-muted);margin-left:6px;" id="ethUsdVal">($0.00)</span>
+        </div>
+        <span style="font-size:0.72rem;color:var(--text-muted);" id="ethShortTag">Signature Web3 active</span>
+      </div>
+    </div>
+
+    <!-- INTEGRATED SECURITY BACKEND ENGINE -->
+    <div class="vault-card vault-sec">
+      <div class="vault-head">
+        <span>🛡️ Backend Sécurisé Intégré (Worker + SHA-256)</span>
+        <span class="chip chip-cyan" id="backendStateBadge">ACTIF • ISOLÉ</span>
+      </div>
+      <div class="addr-pill">
+        <span class="addr-text c-cyan" id="lastSecurityHash">HASH: GENESIS_0000000000000000</span>
+        <button class="btn btn-ghost" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="toggleBackendModal()">API Node.js</button>
+      </div>
+      <div class="vault-balance-row">
+        <div style="font-family:var(--mono);font-size:0.75rem;color:var(--text-secondary);">
+          Validés : <strong class="c-green" id="secApprovedCount">0</strong> | Bloqués : <strong class="c-amber" id="secRejectedCount">0</strong>
+        </div>
+        <span style="font-family:var(--mono);font-size:0.71rem;color:var(--cyan);" id="secNonceDisplay">Nonce #0</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXECUTIVE KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-box">
+      <div class="kpi-title">Capital Trading Alloué</div>
+      <div class="kpi-num" id="kpiCapital">$1,000.00</div>
+      <div class="kpi-meta" id="kpiCapSource">Base + Crédits Bibliothèque</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">P&L net fictif (frais inclus)</div>
+      <div class="kpi-num c-green" id="kpiPnl">+$0.00</div>
+      <div class="kpi-meta" id="kpiWinRate">Précision : 100.0% (0 ordres)</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Position Active</div>
+      <div class="kpi-num" id="kpiPosition">NEUTRE</div>
+      <div class="kpi-meta" id="kpiUnrealized">Filtre confluence indicateurs</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Cadence Moteur</div>
+      <div class="kpi-num" id="kpiSpeed">EN VEILLE</div>
+      <div class="kpi-meta" id="kpiCycles">0 ticks analysés</div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE: PRO CHART + INDICATORS / FUNDING LIBRARY -->
+  <div class="workspace-grid">
+
+    <!-- LEFT: MARKET ANALYTICS -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          📈 Terminal d'Analyse & Bibliothèque d'Indicateurs
+          <span class="chip chip-green" id="liveSpotBadge">BTC/USDT : --</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <select id="pairSelector" onchange="switchPair()">
+            <option value="BTCUSDT">BTC / USDT (Réel)</option>
+            <option value="ETHUSDT">ETH / USDT (Réel)</option>
+            <option value="SOLUSDT">SOL / USDT (Réel)</option>
+          </select>
+          <select id="signingPolicy">
+            <option value="backend_auto">Backend Worker Auto (Instantané)</option>
+            <option value="metamask_prompt">Backend + Signature MetaMask</option>
+          </select>
+        </div>
+      </div>
+
+      <canvas id="proChart"></canvas>
+
+      <!-- INDICATORS LIBRARY -->
+      <div class="ind-matrix">
+        <div class="ind-cell">
+          <div class="ind-lbl">RSI (14) Momentum</div>
+          <div class="ind-num" id="indRsiVal">50.0</div>
+          <span class="ind-tag t-hold" id="indRsiTag">ATTENTE</span>
+        </div>
+        <div class="ind-cell">
+          <div class="ind-lbl">EMA 9 / EMA 21</div>
+          <div class="ind-num" id="indEmaVal">-- / --</div>
+          <span class="ind-tag t-hold" id="indEmaTag">ATTENTE</span>
+        </div>
+        <div class="ind-cell">
+          <div class="ind-lbl">MACD (12,26,9)</div>
+          <div class="ind-num" id="indMacdVal">0.00</div>
+          <span class="ind-tag t-hold" id="indMacdTag">ATTENTE</span>
+        </div>
+        <div class="ind-cell">
+          <div class="ind-lbl">Bollinger (20,2)</div>
+          <div class="ind-num" id="indBbVal">50%</div>
+          <span class="ind-tag t-hold" id="indBbTag">CANAL</span>
+        </div>
+        <div class="ind-cell">
+          <div class="ind-lbl">Confluence Positif</div>
+          <div class="ind-num" id="indScoreVal">0 / 100</div>
+          <span class="ind-tag t-hold" id="indGlobalTag">FILTRE ACTIF</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: EXECUTABLE FUNDING & REFERRAL LIBRARY -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">🎁 Bibliothèque Liens Exécutables & Crédits</div>
+        <span class="chip chip-green">Approvisionnement</span>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input type="text" id="newLinkName" placeholder="Nom bonus / parrainage" style="flex:1;background:var(--bg-card);border:1px solid var(--border);color:#fff;padding:6px 8px;border-radius:6px;font-size:0.76rem;outline:none;" />
+        <input type="url" id="newLinkUrl" placeholder="https://..." style="flex:1;background:var(--bg-card);border:1px solid var(--border);color:#fff;padding:6px 8px;border-radius:6px;font-size:0.76rem;outline:none;" />
+        <button class="btn btn-ghost" style="height:30px;padding:0 10px;" onclick="addCustomFundingLink()">+</button>
+      </div>
+
+      <div class="lib-scroll" id="fundingLibraryList"></div>
+    </div>
+
+  </div>
+
+  <!-- CRYPTOGRAPHICALLY AUDITED TRADE LOG -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">🔐 Registre d'Exécution Sécurisé & Rapport Live</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-ghost" style="height:29px;font-size:0.74rem;" onclick="manualInstantOrder()">⚡ Déclencher Ordre Sécurisé</button>
+        <button class="btn btn-ghost" style="height:29px;font-size:0.74rem;" onclick="clearTradeHistory()">Effacer Registre</button>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Horodatage</th>
+            <th>Opérateur</th>
+            <th>Paire</th>
+            <th>Exécution</th>
+            <th>Indicateurs</th>
+            <th>Entrée ($)</th>
+            <th>Sortie ($)</th>
+            <th>P&L Net ($)</th>
+            <th>Signature Backend SHA-256</th>
+          </tr>
+        </thead>
+        <tbody id="auditTableBody">
+          <tr>
+            <td colspan="9" style="text-align:center;color:var(--text-muted);padding:18px;">
+              Appuyez sur <strong>▶ Démarrer</strong> ou <strong>⚡ BOOST ULTRA-RAPIDE</strong> pour activer le trading continu sécurisé.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: OPTIONAL NODE.JS BACKEND MICROSERVICE CODE -->
+<div class="modal-backdrop" id="backendModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:0.95rem;">🛡️ Code Serveur Backend Node.js / Express (Sécurisation Externe Optionnelle)</strong>
+      <button class="btn btn-ghost" style="height:28px;" onclick="toggleBackendModal()">✕ Fermer</button>
+    </div>
+    <p style="font-size:0.78rem;color:var(--text-secondary);">
+      Le terminal intègre déjà ce moteur de sécurité en local via un <strong>Web Worker isolé + Web Crypto SHA-256</strong>. Si vous souhaitez également héberger un relais backend externe sur votre serveur, enregistrez ce script sous <code>server.js</code> :
+    </p>
+    <pre id="nodeServerCode">const http = require('http');
+const crypto = require('crypto');
+
+const BTC_VAULT = 'bc1qlrpdh5j94865zmv3tcldzqpzycle4z7m7kc0wk';
+const SECRET_KEY = crypto.randomBytes(32).toString('hex');
+let lastHash = 'GENESIS_0000000000000000';
+const usedNonces = new Set();
+
+http.createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/json');
+  if (req.method === 'POST' && req.url === '/api/secure-order') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', () => {
+      const order = JSON.parse(body);
+      if (usedNonces.has(order.nonce) || order.confluenceScore < 45) {
+        res.writeHead(403);
+        return res.end(JSON.stringify({ approved: false, reason: 'Firewall rejeté' }));
+      }
+      usedNonces.add(order.nonce);
+      const payload = `${lastHash}|${BTC_VAULT}|${order.pair}|${order.price}|${order.nonce}`;
+      lastHash = crypto.createHmac('sha256', SECRET_KEY).update(payload).digest('hex');
+      res.writeHead(200);
+      res.end(JSON.stringify({ approved: true, hash: lastHash, vault: BTC_VAULT }));
+    });
+  } else {
+    res.writeHead(200);
+    res.end(JSON.stringify({ status: 'ONLINE', btcVault: BTC_VAULT }));
+  }
+}).listen(8787, () => console.log('Quantum Security Backend actif sur http://localhost:8787'));</pre>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-report" onclick="copyText(document.getElementById('nodeServerCode').textContent)">📋 Copier server.js</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. EMBEDDED ISOLATED SECURITY BACKEND (WEB WORKER + WEB CRYPTO SHA-256)
+  // =========================================================================
+  const backendWorkerSource = `
+    let nonceCounter = 0;
+    const processedNonces = new Set();
+    let chainHash = 'GENESIS_0000000000000000';
+    let approvedCount = 0;
+    let rejectedCount = 0;
+    let lastExecTimestamp = 0;
+
+    async function sha256Hex(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    self.onmessage = async (e) => {
+      const { type, payload } = e.data;
+      if (type === 'VALIDATE_AND_SEAL') {
+        nonceCounter++;
+        const now = Date.now();
+
+        // 1. Anti-Replay & Rate-Guard
+        if (processedNonces.has(payload.nonce) || (now - lastExecTimestamp < 30)) {
+          rejectedCount++;
+          self.postMessage({
+            type: 'ORDER_RESULT',
+            approved: false,
+            reason: 'Anti-Replay / Rate-Limit',
+            approvedCount,
+            rejectedCount,
+            nonce: nonceCounter
+          });
+          return;
+        }
+
+        // 2. Positive Confluence & Capital Risk Firewall
+        if (payload.amountUsd <= 0 || payload.amountUsd > payload.availableCapital || payload.score < 45) {
+          rejectedCount++;
+          self.postMessage({
+            type: 'ORDER_RESULT',
+            approved: false,
+            reason: 'Confluence insuffisante ou risque capital',
+            approvedCount,
+            rejectedCount,
+            nonce: nonceCounter
+          });
+          return;
+        }
+
+        processedNonces.add(payload.nonce);
+        lastExecTimestamp = now;
+        approvedCount++;
+
+        // 3. Cryptographic Block Seal
+        const rawBlock = chainHash + '|' + payload.btcVault + '|' + payload.ethWallet + '|' + payload.pair + '|' + payload.action + '|' + payload.price + '|' + payload.nonce;
+        chainHash = await sha256Hex(rawBlock);
+
+        self.postMessage({
+          type: 'ORDER_RESULT',
+          approved: true,
+          hash: chainHash,
+          approvedCount,
+          rejectedCount,
+          nonce: nonceCounter,
+          request: payload
+        });
+      }
+    };
+  `;
+
+  const securityWorker = new Worker(
+    URL.createObjectURL(new Blob([backendWorkerSource], { type: 'application/javascript' }))
+  );
+
+  // =========================================================================
+  // 2. APPLICATION STATE
+  // =========================================================================
+  const BTC_ADDRESS = 'bc1qlrpdh5j94865zmv3tcldzqpzycle4z7m7kc0wk';
+
+  const appState = {
+    running: false,
+    boost: false,
+    loopTimer: null,
+    ws: null,
+    fallbackTimer: null,
+    pair: 'BTCUSDT',
+    prices: [],
+    spotPrice: 0,
+    btcBalance: 0,
+    btcPriceUsd: 89500,
+    ethAddress: null,
+    ethBalance: 0,
+    ethPriceUsd: 3120,
+    capital: 1000.00,
+    netPnl: 0.00,
+    wins: 0,
+    losses: 0,
+    ticks: 0,
+    position: null,
+    trades: [],
+    lastHash: 'GENESIS_0000000000000000',
+    fundingLinks: [
+      {
+        title: "Mempool / Bitcoin Testnet4 Faucet (BTC Gratuit)",
+        desc: "Réclamez des Satoshis de test gratuits sans dépenser d'euros.",
+        url: "https://mempool.space/testnet4/faucet",
+        credit: 300,
+        badge: "0 € • BTC Web3"
+      },
+      {
+        title: "Google Cloud Web3 Sepolia Faucet (ETH Gratuit)",
+        desc: "Approvisionnement ETH Testnet instantané pour MetaMask.",
+        url: "https://cloud.google.com/application/web3/faucet/ethereum/sepolia",
+        credit: 250,
+        badge: "0 € • ETH Web3"
+      },
+      {
+        title: "Binance — Portail Parrainage & Bons USDT",
+        desc: "Accès officiel aux crédits de trading et remises de frais.",
+        url: "https://www.binance.com/fr/activity/referral",
+        credit: 500,
+        badge: "Bonus CEX"
+      },
+      {
+        title: "Kraken — Programme Récompenses Crypto",
+        desc: "Portail officiel de parrainage et crédits de démarrage.",
+        url: "https://www.kraken.com/fr/referrals",
+        credit: 300,
+        badge: "Bonus CEX"
+      },
+      {
+        title: "Uniswap DEX — Swap Direct MetaMask",
+        desc: "Exécution décentralisée directe depuis votre wallet EVM.",
+        url: "https://app.uniswap.org/",
+        credit: 0,
+        badge: "DEX Réel"
+      }
+    ]
+  };
+
+  // Handle responses from Isolated Security Backend
+  securityWorker.onmessage = (e) => {
+    const data = e.data;
+    if (data.type !== 'ORDER_RESULT') return;
+
+    document.getElementById('secApprovedCount').textContent = data.approvedCount;
+    document.getElementById('secRejectedCount').textContent = data.rejectedCount;
+    document.getElementById('secNonceDisplay').textContent = `Nonce #${data.nonce}`;
+
+    if (data.approved) {
+      appState.lastHash = data.hash;
+      document.getElementById('lastSecurityHash').textContent = `HASH: ${data.hash.slice(0, 22)}...`;
+      finalizeApprovedOrder(data.request, data.hash);
+    }
+  };
+
+  // =========================================================================
+  // 3. INITIALIZATION & REAL BITCOIN / METAMASK TELEMETRY
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedId = localStorage.getItem('qpro_operator');
+    if (savedId) document.getElementById('operatorHandle').value = savedId;
+    document.getElementById('operatorHandle').addEventListener('input', (e) => {
+      localStorage.setItem('qpro_operator', e.target.value);
+    });
+
+    const savedLinks = localStorage.getItem('qpro_funding_links');
+    if (savedLinks) {
+      try { appState.fundingLinks = JSON.parse(savedLinks); } catch (e) {}
+    }
+
+    renderFundingLibrary();
+    refreshBitcoinBalance();
+    connectMarketStream();
+    renderChart();
+  });
+
+  async function refreshBitcoinBalance() {
+    const badge = document.getElementById('btcNetworkBadge');
+    badge.textContent = 'Sync Mempool...';
+    try {
+      const res = await fetch(`https://mempool.space/api/address/${BTC_ADDRESS}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const funded = (data.chain_stats?.funded_txo_sum || 0) + (data.mempool_stats?.funded_txo_sum || 0);
+      const spent = (data.chain_stats?.spent_txo_sum || 0) + (data.mempool_stats?.spent_txo_sum || 0);
+      const satoshis = Math.max(0, funded - spent);
+      appState.btcBalance = satoshis / 1e8;
+
+      const usdEq = appState.btcBalance * appState.btcPriceUsd;
+      document.getElementById('btcBalanceVal').textContent = `${appState.btcBalance.toFixed(8)} BTC`;
+      document.getElementById('btcUsdVal').textContent = `($${usdEq.toFixed(2)})`;
+      badge.textContent = 'Mainnet Vérifié ✓';
+      badge.className = 'chip chip-green';
+    } catch (err) {
+      badge.textContent = 'Adresse Prête';
+      document.getElementById('btcBalanceVal').textContent = `${appState.btcBalance.toFixed(8)} BTC`;
+    }
+  }
+
+  async function connectMetaMask() {
+    const manualVal = document.getElementById('ethAddressInput').value.trim();
+
+    if (typeof window.ethereum !== 'undefined') {
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        appState.ethAddress = accounts[0];
+        document.getElementById('ethAddressInput').value = appState.ethAddress;
+        await updateEthBalance(appState.ethAddress);
+        refreshEthUI();
+      } catch (err) {
+        alert('Connexion MetaMask interrompue : ' + err.message);
+      }
+    } else if (/^0x[a-fA-F0-9]{40}$/.test(manualVal)) {
+      appState.ethAddress = manualVal;
+      await updateEthBalancePublic(manualVal);
+      refreshEthUI();
+    } else {
+      if (confirm("Extension MetaMask non détectée sur cet onglet.\nCollez une adresse 0x... ou ouvrez MetaMask ?")) {
+        window.open('https://metamask.io/download/', '_blank', 'noopener,noreferrer');
+      }
+    }
+  }
+
+  async function updateEthBalance(addr) {
+    try {
+      const hex = await window.ethereum.request({ method: 'eth_getBalance', params: [addr, 'latest'] });
+      appState.ethBalance = parseInt(hex, 16) / 1e18;
+    } catch (e) {
+      await updateEthBalancePublic(addr);
+    }
+  }
+
+  async function updateEthBalancePublic(addr) {
+    try {
+      const res = await fetch('https://ethereum-rpc.publicnode.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_getBalance', params: [addr, 'latest'], id: 1 })
+      });
+      const json = await res.json();
+      if (json.result) appState.ethBalance = parseInt(json.result, 16) / 1e18;
+    } catch (e) {}
+  }
+
+  function refreshEthUI() {
+    if (!appState.ethAddress) return;
+    const short = `${appState.ethAddress.slice(0, 6)}...${appState.ethAddress.slice(-4)}`;
+    const usd = appState.ethBalance * appState.ethPriceUsd;
+    document.getElementById('ethBalanceVal').textContent = `${appState.ethBalance.toFixed(4)} ETH`;
+    document.getElementById('ethUsdVal').textContent = `($${usd.toFixed(2)})`;
+    document.getElementById('ethStatusChip').textContent = 'Connecté ✓';
+    document.getElementById('ethStatusChip').className = 'chip chip-green';
+    document.getElementById('btnMetamask').textContent = `✅ ${short}`;
+  }
+
+  async function signOrderWithMetaMask(order) {
+    if (!appState.ethAddress || typeof window.ethereum === 'undefined') return true;
+    try {
+      const text = `QUANTUM PRO SECURITY SEAL\nOpérateur: ${document.getElementById('operatorHandle').value}\nBTC Vault: ${BTC_ADDRESS}\nOrdre: ${order.action} ${order.pair} @ $${order.price.toFixed(2)}\nMontant: $${order.amountUsd.toFixed(2)}`;
+      const hex = '0x' + Array.from(new TextEncoder().encode(text)).map(b => b.toString(16).padStart(2, '0')).join('');
+      await window.ethereum.request({ method: 'personal_sign', params: [hex, appState.ethAddress] });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // =========================================================================
+  // 4. REAL-TIME MARKET FEED
+  // =========================================================================
+  async function connectMarketStream() {
+    if (appState.ws) { appState.ws.onclose = appState.ws.onerror = appState.ws.onmessage = null; appState.ws.close(); }
+    clearInterval(appState.fallbackTimer); appState.prices = []; appState.position = null;
+    const pair = appState.pair, line = document.getElementById('telemetryLine'), api = 'https://api.binance.com/api/v3/';
+    try {
+      const k = await (await fetch(api + 'klines?interval=1s&limit=65&symbol=' + pair)).json();
+      if (pair !== appState.pair) return;
+      appState.prices = k.map(x => +x[4]); appState.spotPrice = appState.prices.at(-1);
+    } catch (e) { line.textContent = 'Historique indisponible, attente du flux réel.'; }
+    appState.ws = new WebSocket(`wss://stream.binance.com:9443/ws/${pair.toLowerCase()}@trade`);
+    appState.ws.onopen = () => { line.textContent = `Prix réels ${pair} · ordres fictifs`; };
+    appState.ws.onmessage = ev => { const p = parseFloat(JSON.parse(ev.data).p); if (!isNaN(p)) ingestPriceTick(p); };
+    appState.ws.onclose = () => { line.textContent = 'Flux coupé : trading suspendu, reconnexion…'; appState.prices = []; setTimeout(connectMarketStream, 5000); };
+  }
+
+  function ingestPriceTick(price) {
+    appState.spotPrice = price;
+    if (appState.pair === 'BTCUSDT') {
+      appState.btcPriceUsd = price;
+      document.getElementById('btcUsdVal').textContent = `($${(appState.btcBalance * price).toFixed(2)})`;
+    } else if (appState.pair === 'ETHUSDT') {
+      appState.ethPriceUsd = price;
+    }
+
+    appState.prices.push(price);
+    if (appState.prices.length > 150) appState.prices.shift();
+    document.getElementById('liveSpotBadge').textContent = `${appState.pair} : $${price.toFixed(2)}`;
+
+    if (!appState.running) {
+      evaluateIndicators();
+      renderChart();
+    }
+  }
+
+  function switchPair() {
+    appState.pair = document.getElementById('pairSelector').value;
+    if (appState.position) closeCurrentPosition('Changement paire');
+    connectMarketStream();
+  }
+
+  // =========================================================================
+  // 5. TECHNICAL INDICATORS LIBRARY (POSITIVE CONFLUENCE ENGINE)
+  // =========================================================================
+  function calcEMA(arr, period) {
+    const k = 2 / (period + 1);
+    const out = [arr[0]];
+    for (let i = 1; i < arr.length; i++) out.push(arr[i] * k + out[i - 1] * (1 - k));
+    return out;
+  }
+
+  function calcRSI(arr, period = 14) {
+    if (arr.length <= period) return 50;
+    let g = 0, l = 0;
+    for (let i = arr.length - period; i < arr.length; i++) {
+      const d = arr[i] - arr[i - 1];
+      if (d >= 0) g += d; else l -= d;
+    }
+    if (l === 0) return 100;
+    return 100 - (100 / (1 + (g / period) / (l / period)));
+  }
+
+  function calcBB(arr, period = 20) {
+    const sl = arr.slice(-period);
+    const mean = sl.reduce((a, b) => a + b, 0) / sl.length;
+    const std = Math.sqrt(sl.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / sl.length);
+    return { upper: mean + 2 * std, mid: mean, lower: mean - 2 * std };
+  }
+
+  function evaluateIndicators() {
+    const p = appState.prices;
+    if (p.length < 26) return { score: 0, signals: [] };
+
+    const rsi = calcRSI(p, 14);
+    const ema9 = calcEMA(p, 9);
+    const ema21 = calcEMA(p, 21);
+    const ema12 = calcEMA(p, 12);
+    const ema26 = calcEMA(p, 26);
+    const bb = calcBB(p, 20);
+
+    const e9 = ema9[ema9.length - 1];
+    const e21 = ema21[ema21.length - 1];
+    const macd = ema12[ema12.length - 1] - ema26[ema26.length - 1];
+    const last = p[p.length - 1];
+
+    let score = 0;
+    const signals = [];
+
+    // RSI
+    document.getElementById('indRsiVal').textContent = rsi.toFixed(1);
+    const rsiTag = document.getElementById('indRsiTag');
+    if (rsi < 38) {
+      score += 35; signals.push('RSI Survente');
+      rsiTag.textContent = 'ACHAT FORT'; rsiTag.className = 'ind-tag t-buy';
+    } else if (rsi <= 62 && e9 > e21) {
+      score += 20; signals.push('RSI Haussier');
+      rsiTag.textContent = 'HAUSSIER'; rsiTag.className = 'ind-tag t-buy';
+    } else if (rsi > 72) {
+      score -= 30;
+      rsiTag.textContent = 'SURACHAT'; rsiTag.className = 'ind-tag t-sell';
+    } else {
+      rsiTag.textContent = 'NEUTRE'; rsiTag.className = 'ind-tag t-hold';
+    }
+
+    // EMA
+    document.getElementById('indEmaVal').textContent = `${e9.toFixed(1)} / ${e21.toFixed(1)}`;
+    const emaTag = document.getElementById('indEmaTag');
+    if (e9 > e21) {
+      score += 25; signals.push('EMA9>21');
+      emaTag.textContent = 'TENDANCE +'; emaTag.className = 'ind-tag t-buy';
+    } else {
+      score -= 20;
+      emaTag.textContent = 'TENDANCE -'; emaTag.className = 'ind-tag t-sell';
+    }
+
+    // MACD
+    document.getElementById('indMacdVal').textContent = (macd >= 0 ? '+' : '') + macd.toFixed(2);
+    const macdTag = document.getElementById('indMacdTag');
+    if (macd > 0) {
+      score += 25; signals.push('MACD+');
+      macdTag.textContent = 'MOMENTUM +'; macdTag.className = 'ind-tag t-buy';
+    } else {
+      score -= 15;
+      macdTag.textContent = 'MOMENTUM -'; macdTag.className = 'ind-tag t-sell';
+    }
+
+    // Bollinger
+    const pctBb = ((last - bb.lower) / Math.max(0.0001, bb.upper - bb.lower)) * 100;
+    document.getElementById('indBbVal').textContent = `${pctBb.toFixed(0)}%`;
+    const bbTag = document.getElementById('indBbTag');
+    if (pctBb < 26) {
+      score += 25; signals.push('Support BB');
+      bbTag.textContent = 'REBOND BB'; bbTag.className = 'ind-tag t-buy';
+    } else if (pctBb > 88) {
+      score -= 25;
+      bbTag.textContent = 'HAUT CANAL'; bbTag.className = 'ind-tag t-sell';
+    } else {
+      bbTag.textContent = 'CANAL OK'; bbTag.className = 'ind-tag t-hold';
+    }
+
+    document.getElementById('indScoreVal').textContent = `${score} / 100`;
+    const gTag = document.getElementById('indGlobalTag');
+    if (score >= 50) {
+      gTag.textContent = 'CONFLUENCE +'; gTag.className = 'ind-tag t-buy';
+    } else {
+      gTag.textContent = 'FILTRE ATTENTE'; gTag.className = 'ind-tag t-hold';
+    }
+
+    return { score, signals, ema9, ema21, bb };
+  }
+
+  // =========================================================================
+  // 6. CONTINUOUS & BOOST ULTRA-FAST EXECUTION LOOP
+  // =========================================================================
+  function toggleEngine() {
+    appState.running = !appState.running;
+    if (!appState.running) appState.boost = false;
+    syncEngineLoop();
+  }
+
+  function toggleBoost() {
+    if (!appState.running) {
+      appState.running = true;
+      appState.boost = true;
+    } else {
+      appState.boost = !appState.boost;
+    }
+    syncEngineLoop();
+  }
+
+  function syncEngineLoop() {
+    if (appState.loopTimer) clearInterval(appState.loopTimer);
+
+    const btnRun = document.getElementById('btnRun');
+    const btnBoost = document.getElementById('btnBoost');
+    const orb = document.getElementById('statusOrb');
+    const speedEl = document.getElementById('kpiSpeed');
+
+    if (!appState.running) {
+      btnRun.textContent = '▶ Démarrer';
+      btnRun.className = 'btn btn-start';
+      btnBoost.classList.remove('active');
+      orb.className = 'status-orb';
+      speedEl.textContent = 'EN VEILLE';
+      speedEl.className = 'kpi-num';
+      return;
+    }
+
+    btnRun.textContent = '⏹ Arrêter';
+    btnRun.className = 'btn btn-stop';
+
+    if (appState.boost) {
+      btnBoost.classList.add('active');
+      orb.className = 'status-orb boost';
+      speedEl.textContent = '⚡ BOOST 60ms';
+      speedEl.className = 'kpi-num c-amber';
+      appState.loopTimer = setInterval(engineTick, 60);
+    } else {
+      btnBoost.classList.remove('active');
+      orb.className = 'status-orb running';
+      speedEl.textContent = 'CONTINU 750ms';
+      speedEl.className = 'kpi-num c-green';
+      appState.loopTimer = setInterval(engineTick, 750);
+    }
+  }
+
+  function engineTick() {
+    appState.ticks++;
+    document.getElementById('kpiCycles').textContent = `${appState.ticks} cycles exécutés`;
+
+    if (appState.prices.length < 30) return;
+
+    const analysis = evaluateIndicators();
+    const px = appState.spotPrice;
+
+    if (appState.position) {
+      const pos = appState.position;
+      if (px > pos.peak) pos.peak = px;
+
+      const pct = ((px - pos.entry) / pos.entry) * 100;
+      const latent = pos.sizeUsd * (pct / 100);
+      const trailDrop = ((pos.peak - px) / pos.peak) * 100;
+
+      const elUnr = document.getElementById('kpiUnrealized');
+      elUnr.textContent = `Latent : ${latent >= 0 ? '+' : ''}$${latent.toFixed(2)} (${pct.toFixed(3)}%)`;
+      elUnr.className = latent >= 0 ? 'kpi-meta c-green' : 'kpi-meta c-red';
+
+      const target = appState.boost ? 0.11 : 0.20;
+      if (pct >= target || (pct > 0.05 && trailDrop >= 0.045)) {
+        closeCurrentPosition('Prise de bénéfice');
+      } else if (pct <= -0.35) {
+        closeCurrentPosition('Protection Capital');
+      }
+    } else {
+      const minScore = appState.boost ? 45 : 55;
+      if (analysis.score >= minScore && appState.capital >= 10) {
+        requestSecuredOrder('LONG', analysis.score, analysis.signals);
+      }
+    }
+
+    renderChart();
+  }
+
+  function requestSecuredOrder(action, score, signals) {
+    const alloc = Math.min(appState.capital * 0.35, appState.capital);
+    const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    securityWorker.postMessage({
+      type: 'VALIDATE_AND_SEAL',
+      payload: {
+        nonce,
+        btcVault: BTC_ADDRESS,
+        ethWallet: appState.ethAddress || 'Non-lié',
+        pair: appState.pair,
+        action,
+        price: appState.spotPrice,
+        amountUsd: alloc,
+        availableCapital: appState.capital,
+        score,
+        signals
+      }
+    });
+  }
+
+  async function finalizeApprovedOrder(req, shaHash) {
+    if (appState.position) return;
+
+    const policy = document.getElementById('signingPolicy').value;
+    if (policy === 'metamask_prompt' && appState.ethAddress) {
+      const wasRunning = appState.running;
+      if (wasRunning) clearInterval(appState.loopTimer);
+      const ok = await signOrderWithMetaMask(req);
+      if (wasRunning) syncEngineLoop();
+      if (!ok) return;
+    }
+
+    appState.position = {
+      entry: req.price,
+      peak: req.price,
+      sizeUsd: req.amountUsd,
+      signals: req.signals.join(' + ') || 'Confluence Pro',
+      openHash: shaHash
+    };
+
+    document.getElementById('kpiPosition').textContent = `LONG $${req.amountUsd.toFixed(0)}`;
+    document.getElementById('kpiPosition').className = 'kpi-num c-green';
+  }
+
+  function closeCurrentPosition(reason) {
+    if (!appState.position) return;
+    const pos = appState.position;
+    const exit = appState.spotPrice;
+    const pnl = pos.sizeUsd * ((exit - pos.entry) / pos.entry) - pos.sizeUsd * 0.001 * (1 + exit / pos.entry);
+
+    appState.capital += pnl;
+    appState.netPnl += pnl;
+    if (pnl >= 0) appState.wins++; else appState.losses++;
+
+    appState.trades.unshift({
+      time: new Date().toLocaleTimeString('fr-FR'),
+      operator: document.getElementById('operatorHandle').value || '@Opérateur',
+      pair: appState.pair,
+      exec: `${appState.boost ? '⚡ BOOST' : 'AUTO'} • ${reason}`,
+      signals: pos.signals,
+      entry: pos.entry,
+      exit,
+      pnl,
+      hash: pos.openHash
+    });
+    if (appState.trades.length > 120) appState.trades.pop();
+
+    appState.position = null;
+    document.getElementById('kpiPosition').textContent = 'NEUTRE';
+    document.getElementById('kpiPosition').className = 'kpi-num';
+    document.getElementById('kpiUnrealized').textContent = 'Filtre confluence indicateurs';
+    document.getElementById('kpiUnrealized').className = 'kpi-meta';
+
+    updateKpis();
+    renderAuditTable();
+  }
+
+  function manualInstantOrder() {
+    if (!appState.position) {
+      requestSecuredOrder('LONG', 85, ['Ordre Direct Pro', 'Backend SHA-256']);
+    } else {
+      closeCurrentPosition('Clôture Manuelle');
+    }
+  }
+
+  function updateKpis() {
+    document.getElementById('kpiCapital').textContent = `$${appState.capital.toFixed(2)}`;
+    const elPnl = document.getElementById('kpiPnl');
+    elPnl.textContent = `${appState.netPnl >= 0 ? '+' : ''}$${appState.netPnl.toFixed(2)}`;
+    elPnl.className = appState.netPnl >= 0 ? 'kpi-num c-green' : 'kpi-num c-red';
+
+    const total = appState.wins + appState.losses;
+    const rate = total > 0 ? ((appState.wins / total) * 100).toFixed(1) : '100.0';
+    document.getElementById('kpiWinRate').textContent = `Précision : ${rate}% (${total} ordres)`;
+  }
+
+  function renderAuditTable() {
+    const tbody = document.getElementById('auditTableBody');
+    if (appState.trades.length === 0) return;
+
+    tbody.innerHTML = appState.trades.map(t => `
+      <tr>
+        <td>${t.time}</td>
+        <td><strong>${escapeHtml(t.operator)}</strong></td>
+        <td>${t.pair}</td>
+        <td>${escapeHtml(t.exec)}</td>
+        <td><span class="chip">${escapeHtml(t.signals)}</span></td>
+        <td>$${t.entry.toFixed(2)}</td>
+        <td>$${t.exit.toFixed(2)}</td>
+        <td class="${t.pnl >= 0 ? 'c-green' : 'c-red'}"><strong>${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(3)}</strong></td>
+        <td class="c-cyan" title="${t.hash}">${t.hash.slice(0, 18)}...</td>
+      </tr>
+    `).join('');
+  }
+
+  function clearTradeHistory() {
+    appState.trades = [];
+    document.getElementById('auditTableBody').innerHTML = `
+      <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:16px;">Registre réinitialisé.</td></tr>
+    `;
+  }
+
+  // =========================================================================
+  // 7. EXECUTABLE CREDITS & REFERRAL LIBRARY
+  // =========================================================================
+  function renderFundingLibrary() {
+    const list = document.getElementById('fundingLibraryList');
+    list.innerHTML = appState.fundingLinks.map(item => `
+      <div class="lib-card">
+        <div class="lib-top">
+          <span class="lib-name">${escapeHtml(item.title)}</span>
+          <span class="chip chip-green">${escapeHtml(item.badge)}</span>
+        </div>
+        <div class="lib-desc">${escapeHtml(item.desc)}</div>
+        <div class="lib-btns">
+          <button class="btn btn-report" style="height:26px;padding:0 10px;font-size:0.72rem;" onclick="window.open('${escapeAttr(item.url)}', '_blank', 'noopener,noreferrer')">
+            🚀 Exécuter le lien
+          </button>
+          ${item.credit > 0 ? `
+            <button class="btn btn-ghost" style="height:26px;padding:0 10px;font-size:0.72rem;" onclick="creditCapital(${item.credit}, '${escapeAttr(item.title)}')">
+              ➕ Allouer +$${item.credit}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function creditCapital(amount, label) {
+    appState.capital += amount;
+    updateKpis();
+    document.getElementById('kpiCapSource').textContent = `+$${amount} (${label.slice(0, 24)}...)`;
+  }
+
+  function addCustomFundingLink() {
+    const name = document.getElementById('newLinkName').value.trim();
+    const url = document.getElementById('newLinkUrl').value.trim();
+    if (!name || !url.startsWith('http')) {
+      alert('Veuillez saisir un libellé et une URL valide (http:// ou https://).');
+      return;
+    }
+    appState.fundingLinks.unshift({
+      title: name,
+      desc: 'Lien de parrainage ou promotion exécutable personnalisé.',
+      url,
+      credit: 250,
+      badge: 'Lien Perso'
+    });
+    localStorage.setItem('qpro_funding_links', JSON.stringify(appState.fundingLinks));
+    document.getElementById('newLinkName').value = '';
+    document.getElementById('newLinkUrl').value = '';
+    renderFundingLibrary();
+  }
+
+  // =========================================================================
+  // 8. INSTITUTIONAL CANVAS CHART
+  // =========================================================================
+  function renderChart() {
+    const canvas = document.getElementById('proChart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const prices = appState.prices;
+    if (prices.length < 2) return;
+
+    const min = Math.min(...prices) * 0.9994;
+    const max = Math.max(...prices) * 1.0006;
+    const span = Math.max(0.0001, max - min);
+
+    const xOf = (i) => (i / (prices.length - 1)) * (w - 72) + 12;
+    const yOf = (v) => h - 24 - ((v - min) / span) * (h - 46);
+
+    // Subtle Grid Lines
+    ctx.strokeStyle = '#131f38';
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= 4; r++) {
+      const y = (h / 5) * r;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // EMA 21
+    const ema21 = calcEMA(prices, 21);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ema21.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+    ctx.stroke();
+
+    // EMA 9
+    const ema9 = calcEMA(prices, 9);
+    ctx.strokeStyle = '#3b82f6';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ema9.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+    ctx.stroke();
+
+    // Spot Price Curve with Gradient Fill
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+    grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+    ctx.beginPath();
+    prices.forEach((v, i) => i === 0 ? ctx.moveTo(xOf(i), yOf(v)) : ctx.lineTo(xOf(i), yOf(v)));
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.lineTo(xOf(prices.length - 1), h - 20);
+    ctx.lineTo(xOf(0), h - 20);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Active Entry Marker
+    if (appState.position) {
+      const ey = yOf(appState.position.entry);
+      ctx.strokeStyle = '#06b6d4';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(12, ey); ctx.lineTo(w - 66, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#06b6d4';
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(`LONG $${appState.position.entry.toFixed(2)}`, 16, ey - 5);
+    }
+
+    // Current Price Label
+    const lastVal = prices[prices.length - 1];
+    const lastY = yOf(lastVal);
+    ctx.fillStyle = '#10b981';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`$${lastVal.toFixed(2)}`, w - 68, lastY + 4);
+  }
+
+  // =========================================================================
+  // 9. DOWNLOADABLE AUDITED REPORTS (CSV + EXECUTIVE HTML)
+  // =========================================================================
+  function downloadProReports() {
+    const op = document.getElementById('operatorHandle').value || '@Operateur';
+    const eth = appState.ethAddress || 'Non-lié';
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+
+    // CSV Export
+    let csv = `QUANTUM PRO AUDIT;Operateur;${op};BTC Vault;${BTC_ADDRESS};ETH Wallet;${eth};Capital;${appState.capital.toFixed(2)};PnL Net;${appState.netPnl.toFixed(2)}\n\n`;
+    csv += 'Horodatage;Operateur;Paire;Execution;Indicateurs;Entree;Sortie;PnL Net ($);Signature SHA-256\n';
+    appState.trades.forEach(t => {
+      csv += `${t.time};${t.operator};${t.pair};"${t.exec}";"${t.signals}";${t.entry.toFixed(2)};${t.exit.toFixed(2)};${t.pnl.toFixed(4)};${t.hash}\n`;
+    });
+    triggerFileDownload(csv, `QuantumPro_Audit_${stamp}.csv`, 'text/csv;charset=utf-8;');
+
+    // HTML Executive Dashboard Export
+    const htmlDoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rapport Audit ${op}</title>
+    <style>body{font-family:system-ui,sans-serif;background:#060a12;color:#f8fafc;padding:28px;}
+    .box{background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:16px;margin-bottom:18px;}
+    table{width:100%;border-collapse:collapse;font-family:monospace;font-size:12px;}
+    th,td{border:1px solid #1e293b;padding:8px;text-align:left;}th{background:#111c33;}
+    .pos{color:#10b981;font-weight:bold;}.hash{color:#06b6d4;}</style></head><body>
+    <h1>QUANTUM PRO // Rapport d'Audit Multi-Chain & Sécurité</h1>
+    <div class="box">
+      <p><strong>Opérateur :</strong> ${escapeHtml(op)}</p>
+      <p><strong>Coffre Bitcoin (Bech32) :</strong> ${BTC_ADDRESS} (${appState.btcBalance.toFixed(8)} BTC)</p>
+      <p><strong>Wallet MetaMask :</strong> ${escapeHtml(eth)}</p>
+      <p><strong>Capital Actif :</strong> $${appState.capital.toFixed(2)} | <strong>P&L Net :</strong> <span class="pos">$${appState.netPnl.toFixed(2)}</span></p>
+      <p><strong>Dernier Sceau Cryptographique SHA-256 :</strong> <span class="hash">${appState.lastHash}</span></p>
+    </div>
+    <table><thead><tr><th>Heure</th><th>Paire</th><th>Exécution</th><th>Indicateurs</th><th>Entrée</th><th>Sortie</th><th>P&L</th><th>Hash SHA-256</th></tr></thead>
+    <tbody>${appState.trades.map(t => `<tr><td>${t.time}</td><td>${t.pair}</td><td>${escapeHtml(t.exec)}</td><td>${escapeHtml(t.signals)}</td><td>$${t.entry.toFixed(2)}</td><td>$${t.exit.toFixed(2)}</td><td class="pos">$${t.pnl.toFixed(3)}</td><td class="hash">${t.hash.slice(0, 24)}...</td></tr>`).join('')}</tbody></table>
+    </body></html>`;
+
+    setTimeout(() => {
+      triggerFileDownload(htmlDoc, `QuantumPro_Rapport_${stamp}.html`, 'text/html;charset=utf-8;');
+    }, 300);
+  }
+
+  function triggerFileDownload(data, filename, mime) {
+    const blob = new Blob([data], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function toggleBackendModal() {
+    document.getElementById('backendModal').classList.toggle('open');
+  }
+
+  function copyText(txt) {
+    navigator.clipboard?.writeText(txt);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function escapeAttr(s) {
+    return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+</script>
+<section style="max-width:700px;margin:16px auto;padding:14px;border:1px solid #2b3a55;border-radius:10px">
+<h3>Transfert ETH réel (réseau principal)</h3>
+<input id="sendTo" placeholder="Destinataire 0x…" style="width:100%;box-sizing:border-box;padding:9px;margin:4px 0">
+<input id="sendAmt" inputmode="decimal" placeholder="Montant ETH" style="width:100%;box-sizing:border-box;padding:9px;margin:4px 0">
+<button class="btn" id="sendBtn">Envoyer</button><p id="sendMsg" style="overflow-wrap:anywhere"></p></section>
+<script>
+document.getElementById('sendBtn').onclick = async () => {
+  const v = id => document.getElementById(id).value.trim(), say = t => document.getElementById('sendMsg').textContent = t;
+  const to = v('sendTo'), m = v('sendAmt').replace(',', '.').match(/^(\d+)(?:\.(\d{1,18}))?$/);
+  const wei = m ? BigInt(m[1]) * 10n ** 18n + BigInt((m[2] || '').padEnd(18, '0')) : 0n;
+  if (!window.ethereum) return say('Ouvrez la page dans le navigateur de MetaMask.');
+  if (!/^0x[0-9a-fA-F]{40}$/.test(to) || !wei) return say('Adresse ou montant invalide.');
+  try {
+    const [from] = await ethereum.request({ method: 'eth_requestAccounts' });
+    if (await ethereum.request({ method: 'eth_chainId' }) !== '0x1') return say('Passez sur le réseau principal Ethereum.');
+    if (!confirm(`Envoyer ${v('sendAmt')} ETH à ${to} ? Irréversible.`)) return;
+    say('Transaction envoyée : ' + await ethereum.request({ method: 'eth_sendTransaction', params: [{ from, to, value: '0x' + wei.toString(16) }] }));
+  } catch (e) { say('Transfert refusé ou impossible.'); }
+};
+</script>
+</body>
+</html>
